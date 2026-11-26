@@ -20,7 +20,10 @@ const (
 	codeAttempts = 5
 )
 
-var ErrCodeTaken = errors.New("short code already taken")
+var (
+	ErrCodeTaken    = errors.New("short code already taken")
+	ErrLongURLTaken = errors.New("long URL already shortened")
+)
 
 type Store interface {
 	GetByCode(ctx context.Context, code string) (domain.ShortURL, error)
@@ -73,6 +76,16 @@ func (s *Shortener) Shorten(ctx context.Context, rawURL string) (string, error) 
 
 	code, err := s.create(ctx, longURL)
 	if err != nil {
+		// A second request may have created this URL after our initial lookup.
+		// In that case, return the link it created instead of surfacing a
+		// duplicate-key error to the caller.
+		if errors.Is(err, ErrLongURLTaken) {
+			existing, lookupErr := s.store.GetByLongURL(ctx, longURL)
+			if lookupErr != nil {
+				return "", fmt.Errorf("find concurrently created short link: %w", lookupErr)
+			}
+			return s.Link(existing.Code), nil
+		}
 		return "", err
 	}
 	return s.Link(code), nil

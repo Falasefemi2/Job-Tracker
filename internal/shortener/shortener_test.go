@@ -12,14 +12,15 @@ import (
 )
 
 type fakeStore struct {
-	byCode       map[string]domain.ShortURL
-	byLongURL    map[string]domain.ShortURL
-	created      []domain.ShortURL
-	clicks       []string
-	collideNext  bool
-	collideEvery bool
-	lookupErr    error
-	createErr    error
+	byCode           map[string]domain.ShortURL
+	byLongURL        map[string]domain.ShortURL
+	created          []domain.ShortURL
+	clicks           []string
+	collideNext      bool
+	collideEvery     bool
+	duplicateLongURL domain.ShortURL
+	lookupErr        error
+	createErr        error
 }
 
 func newFakeStore() *fakeStore {
@@ -56,10 +57,36 @@ func (f *fakeStore) Create(ctx context.Context, s domain.ShortURL) error {
 		f.collideNext = false
 		return fmt.Errorf("short code %q is taken: %w", s.Code, ErrCodeTaken)
 	}
+	if f.duplicateLongURL.Code != "" {
+		f.byCode[f.duplicateLongURL.Code] = f.duplicateLongURL
+		f.byLongURL[f.duplicateLongURL.LongURL] = f.duplicateLongURL
+		f.duplicateLongURL = domain.ShortURL{}
+		return fmt.Errorf("long URL %q is already shortened: %w", s.LongURL, ErrLongURLTaken)
+	}
 	f.byCode[s.Code] = s
 	f.byLongURL[s.LongURL] = s
 	f.created = append(f.created, s)
 	return nil
+}
+
+func TestShortenReturnsConcurrentlyCreatedLink(t *testing.T) {
+	store := newFakeStore()
+	store.duplicateLongURL = domain.ShortURL{
+		Code:    "already",
+		LongURL: "https://boards.example.com/jobs/1",
+	}
+	s := New(store, "https://jt.example.com")
+
+	link, err := s.Shorten(context.Background(), "boards.example.com/jobs/1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if link != "https://jt.example.com/s/already" {
+		t.Fatalf("expected concurrently created link, got %q", link)
+	}
+	if len(store.created) != 0 {
+		t.Fatalf("expected no local mapping to be created, got %+v", store.created)
+	}
 }
 
 func (f *fakeStore) IncrementClicks(ctx context.Context, code string) error {

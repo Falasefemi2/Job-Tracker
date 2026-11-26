@@ -17,6 +17,8 @@ const uniqueViolation = "23505"
 
 const codeConstraint = "short_urls_pkey"
 
+const longURLConstraint = "short_urls_long_url_unique"
+
 // URLRepo persists the code to long URL mapping behind short links.
 type URLRepo struct {
 	db *sql.DB
@@ -68,6 +70,9 @@ func (r *URLRepo) Create(ctx context.Context, s domain.ShortURL) error {
 		`, s.Code, s.LongURL)
 	if isConstraint(err, codeConstraint) {
 		return fmt.Errorf("short code %q is taken: %w", s.Code, shortener.ErrCodeTaken)
+	}
+	if isConstraint(err, longURLConstraint) {
+		return fmt.Errorf("long URL %q is already shortened: %w", s.LongURL, shortener.ErrLongURLTaken)
 	}
 	if err != nil {
 		return fmt.Errorf("failed to shorten %s: %w", s.LongURL, err)
