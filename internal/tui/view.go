@@ -107,7 +107,8 @@ func (m Model) renderBody(width int) string {
 		return panelStyle.Width(panelWidth(width)).Render("Loading applications…")
 	}
 	if m.err != nil {
-		return panelStyle.Width(panelWidth(width)).Render(errorStyle.Render("Database error: " + m.err.Error()))
+		return panelStyle.Width(panelWidth(width)).
+			Render(errorStyle.Render("Database error: " + m.err.Error()))
 	}
 	if m.confirmingDelete {
 		return m.renderConfirm(width)
@@ -127,7 +128,8 @@ func (m Model) renderBody(width int) string {
 
 func (m Model) renderTable(width int) string {
 	if len(m.filter) == 0 {
-		return panelStyle.Width(panelWidth(width)).Render("No applications match the current filter.\nPress / to search, s to change status, or a to add one.")
+		return panelStyle.Width(panelWidth(width)).
+			Render("No applications match the current filter.\nPress / to search, s to change status, or a to add one.")
 	}
 	idWidth, companyWidth, titleWidth, statusWidth, dateWidth := tableColumns(width)
 	header := headerCellStyle.Render(
@@ -144,7 +146,18 @@ func (m Model) renderTable(width int) string {
 		rows = append(rows, errorStyle.Render(m.opErr))
 	}
 	for i := offset; i < end; i++ {
-		rows = append(rows, m.renderRow(m.filter[i], i == m.cursor, idWidth, companyWidth, titleWidth, statusWidth, dateWidth))
+		rows = append(
+			rows,
+			m.renderRow(
+				m.filter[i],
+				i == m.cursor,
+				idWidth,
+				companyWidth,
+				titleWidth,
+				statusWidth,
+				dateWidth,
+			),
+		)
 	}
 	return panelStyle.Width(panelWidth(width)).Render(lipgloss.JoinVertical(lipgloss.Left, rows...))
 }
@@ -166,7 +179,11 @@ func tableColumns(width int) (id, company, title, status, date int) {
 	return id, company, title, status, date
 }
 
-func (m Model) renderRow(app domain.Application, selected bool, idWidth, companyWidth, titleWidth, statusWidth, dateWidth int) string {
+func (m Model) renderRow(
+	app domain.Application,
+	selected bool,
+	idWidth, companyWidth, titleWidth, statusWidth, dateWidth int,
+) string {
 	line := padRight(itoa(int(app.ID)), idWidth) + "  " +
 		padRight(truncate(app.Company, companyWidth), companyWidth) + "  " +
 		padRight(truncate(app.JobTitle, titleWidth), titleWidth) + "  " +
@@ -238,7 +255,16 @@ func detailRow(label, value string) string {
 }
 
 func (m Model) renderForm(width int) string {
-	labels := []string{"Company", "Title", "Status", "Location", "Source", "Job URL", "Notes", "Applied"}
+	labels := []string{
+		"Company",
+		"Title",
+		"Status",
+		"Location",
+		"Source",
+		"Job URL",
+		"Notes",
+		"Applied",
+	}
 	rows := make([]string, 0, len(m.form.fields)+2)
 	for i, field := range m.form.fields {
 		label := fieldLabelStyle
@@ -250,8 +276,14 @@ func (m Model) renderForm(width int) string {
 	if strings.TrimSpace(m.formErr) != "" {
 		rows = append(rows, errorStyle.Render(m.formErr))
 	}
-	rows = append(rows, hintStyle.Render("tab/enter next • shift+tab back • enter on Applied saves • esc cancels"))
-	rows = append(rows, hintStyle.Render("A job URL is shortened automatically and stored as a shareable link."))
+	rows = append(
+		rows,
+		hintStyle.Render("tab/enter next • shift+tab back • enter on Applied saves • esc cancels"),
+	)
+	rows = append(
+		rows,
+		hintStyle.Render("A job URL is shortened automatically and stored as a shareable link."),
+	)
 	return panelStyle.Width(panelWidth(width)).Render(
 		titleStyle.Render("Add application") + "\n" +
 			lipgloss.JoinVertical(lipgloss.Left, rows...),
@@ -412,7 +444,9 @@ func parseStatus(value string) (domain.Status, error) {
 		domain.StatusWithdrawn:
 		return status, nil
 	default:
-		return "", errors.New(`invalid status: use applied, screening, interviewing, offer, accepted, rejected, or withdrawn`)
+		return "", errors.New(
+			`invalid status: use applied, screening, interviewing, offer, accepted, rejected, or withdrawn`,
+		)
 	}
 }
 

@@ -11,7 +11,8 @@ import (
 )
 
 func Open(ctx context.Context, databaseURL string) (*sql.DB, error) {
-	if strings.Contains(databaseURL, "-pooler.") && !strings.Contains(databaseURL, "default_query_exec_mode") {
+	if strings.Contains(databaseURL, "-pooler.") &&
+		!strings.Contains(databaseURL, "default_query_exec_mode") {
 		sep := "?"
 		if strings.Contains(databaseURL, "?") {
 			sep = "&"

@@ -16,7 +16,12 @@ import (
 )
 
 func main() {
-	if err := run(context.Background(), os.Args[1:], os.Getenv("DATABASE_URL"), "migrations"); err != nil {
+	if err := run(
+		context.Background(),
+		os.Args[1:],
+		os.Getenv("DATABASE_URL"),
+		"migrations",
+	); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -46,7 +51,10 @@ func run(ctx context.Context, args []string, databaseURL, dir string) error {
 		return fmt.Errorf("ping database: %w", err)
 	}
 
-	if _, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY)`); err != nil {
+	if _, err := db.ExecContext(
+		ctx,
+		`CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY)`,
+	); err != nil {
 		return fmt.Errorf("create schema_migrations: %w", err)
 	}
 
@@ -129,11 +137,19 @@ func applyFile(ctx context.Context, db *sql.DB, path, version string, up bool) e
 		return fmt.Errorf("apply %s: %w", path, err)
 	}
 	if up {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO schema_migrations (version) VALUES ($1)`, version); err != nil {
+		if _, err := tx.ExecContext(
+			ctx,
+			`INSERT INTO schema_migrations (version) VALUES ($1)`,
+			version,
+		); err != nil {
 			return fmt.Errorf("record %s: %w", version, err)
 		}
 	} else {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM schema_migrations WHERE version = $1`, version); err != nil {
+		if _, err := tx.ExecContext(
+			ctx,
+			`DELETE FROM schema_migrations WHERE version = $1`,
+			version,
+		); err != nil {
 			return fmt.Errorf("unrecord %s: %w", version, err)
 		}
 	}

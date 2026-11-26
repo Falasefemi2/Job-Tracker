@@ -94,8 +94,15 @@ func newListCommand() *cobra.Command {
 					return err
 				}
 				for _, a := range apps {
-					if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%-4d %-15s %-25s %-12s %s\n",
-						a.ID, a.Company, a.JobTitle, a.Status, a.AppliedAt.Format("Jan 02")); err != nil {
+					if _, err := fmt.Fprintf(
+						cmd.OutOrStdout(),
+						"%-4d %-15s %-25s %-12s %s\n",
+						a.ID,
+						a.Company,
+						a.JobTitle,
+						a.Status,
+						a.AppliedAt.Format("Jan 02"),
+					); err != nil {
 						return err
 					}
 				}
@@ -129,7 +136,8 @@ func newShowCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cmd.Printf("ID: %d\nCompany: %s\nTitle: %s\nStatus: %s\nLocation: %s\nSource: %s\nJob URL: %s\nShort Link: %s\nNotes: %s\nApplied: %s\nCreated: %s\nUpdated: %s\n",
+			cmd.Printf(
+				"ID: %d\nCompany: %s\nTitle: %s\nStatus: %s\nLocation: %s\nSource: %s\nJob URL: %s\nShort Link: %s\nNotes: %s\nApplied: %s\nCreated: %s\nUpdated: %s\n",
 				a.ID,
 				a.Company,
 				a.JobTitle,
@@ -248,7 +256,9 @@ func newUpdateCommand() *cobra.Command {
 			}
 			if cmd.Flags().Changed("applied-at") {
 				if strings.TrimSpace(input.appliedAt) == "" {
-					return errors.New("applied-at cannot be empty when provided; omit the flag to keep the current value")
+					return errors.New(
+						"applied-at cannot be empty when provided; omit the flag to keep the current value",
+					)
 				}
 				appliedAt, err := parseAppliedDate(input.appliedAt)
 				if err != nil {
@@ -390,7 +400,8 @@ func addApplicationFlags(cmd *cobra.Command, input *applicationInput, defaultSta
 	cmd.Flags().StringVar(&input.source, "source", "", "Application source")
 	cmd.Flags().StringVarP(&input.jobURL, "job-url", "u", "", "Job posting URL")
 	cmd.Flags().StringVarP(&input.notes, "notes", "n", "", "Notes")
-	cmd.Flags().StringVar(&input.appliedAt, "applied-at", "", "Applied date: YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or RFC3339")
+	cmd.Flags().
+		StringVar(&input.appliedAt, "applied-at", "", "Applied date: YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or RFC3339")
 }
 
 func normalizeStatus(value string) (domain.Status, error) {
@@ -404,7 +415,9 @@ func normalizeStatus(value string) (domain.Status, error) {
 		domain.StatusWithdrawn:
 		return status, nil
 	default:
-		return "", errors.New(`invalid status: expected one of "applied", "screening", "interviewing", "offer", "accepted", "rejected", or "withdrawn"`)
+		return "", errors.New(
+			`invalid status: expected one of "applied", "screening", "interviewing", "offer", "accepted", "rejected", or "withdrawn"`,
+		)
 	}
 }
 
@@ -421,5 +434,7 @@ func parseAppliedDate(value string) (time.Time, error) {
 			return parsed, nil
 		}
 	}
-	return time.Time{}, errors.New("invalid applied-at date: use YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or RFC3339")
+	return time.Time{}, errors.New(
+		"invalid applied-at date: use YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or RFC3339",
+	)
 }

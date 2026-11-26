@@ -72,7 +72,11 @@ func (r *URLRepo) Create(ctx context.Context, s domain.ShortURL) error {
 		return fmt.Errorf("short code %q is taken: %w", s.Code, shortener.ErrCodeTaken)
 	}
 	if isConstraint(err, longURLConstraint) {
-		return fmt.Errorf("long URL %q is already shortened: %w", s.LongURL, shortener.ErrLongURLTaken)
+		return fmt.Errorf(
+			"long URL %q is already shortened: %w",
+			s.LongURL,
+			shortener.ErrLongURLTaken,
+		)
 	}
 	if err != nil {
 		return fmt.Errorf("failed to shorten %s: %w", s.LongURL, err)
