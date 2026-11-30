@@ -113,9 +113,27 @@ func (f *fakeShortener) Lookup(ctx context.Context, longURL string) (string, err
 
 func testApps() []domain.Application {
 	return []domain.Application{
-		{ID: 1, Company: "Acme", JobTitle: "Backend Engineer", Status: domain.StatusApplied, Notes: "via recruiter"},
-		{ID: 2, Company: "Globex", JobTitle: "Frontend Engineer", Status: domain.StatusInterviewing, Notes: "onsite next week"},
-		{ID: 3, Company: "Initech", JobTitle: "QA Engineer", Status: domain.StatusOffer, Notes: "negotiating"},
+		{
+			ID:       1,
+			Company:  "Acme",
+			JobTitle: "Backend Engineer",
+			Status:   domain.StatusApplied,
+			Notes:    "via recruiter",
+		},
+		{
+			ID:       2,
+			Company:  "Globex",
+			JobTitle: "Frontend Engineer",
+			Status:   domain.StatusInterviewing,
+			Notes:    "onsite next week",
+		},
+		{
+			ID:       3,
+			Company:  "Initech",
+			JobTitle: "QA Engineer",
+			Status:   domain.StatusOffer,
+			Notes:    "negotiating",
+		},
 	}
 }
 
@@ -357,10 +375,12 @@ func TestAddFormShortensJobURL(t *testing.T) {
 		t.Fatalf("expected saved message, got %#v", saved)
 	}
 
-	if len(shortener.shortened) != 1 || shortener.shortened[0] != "https://boards.greenhouse.io/umbrella/jobs/1" {
+	if len(shortener.shortened) != 1 ||
+		shortener.shortened[0] != "https://boards.greenhouse.io/umbrella/jobs/1" {
 		t.Fatalf("expected normalized URL to be shortened, got %+v", shortener.shortened)
 	}
-	if len(store.created) != 1 || store.created[0].JobURL != "https://boards.greenhouse.io/umbrella/jobs/1" {
+	if len(store.created) != 1 ||
+		store.created[0].JobURL != "https://boards.greenhouse.io/umbrella/jobs/1" {
 		t.Fatalf("expected the long URL to be stored, got %+v", store.created)
 	}
 	if msg.shortLink == "" {
@@ -397,7 +417,13 @@ func TestAddFormRejectsInvalidJobURL(t *testing.T) {
 
 func TestDetailShowsShortLink(t *testing.T) {
 	store := &fakeStore{apps: []domain.Application{
-		{ID: 1, Company: "Acme", JobTitle: "Backend Engineer", Status: domain.StatusApplied, JobURL: "https://acme.example.com/jobs/7"},
+		{
+			ID:       1,
+			Company:  "Acme",
+			JobTitle: "Backend Engineer",
+			Status:   domain.StatusApplied,
+			JobURL:   "https://acme.example.com/jobs/7",
+		},
 	}}
 	shortener := &fakeShortener{links: map[string]string{
 		"https://acme.example.com/jobs/7": "http://localhost:8080/s/aB3xK9z",
@@ -521,7 +547,8 @@ func TestExportToFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(content), "ID,Company") || !strings.Contains(string(content), "Acme") {
+	if !strings.Contains(string(content), "ID,Company") ||
+		!strings.Contains(string(content), "Acme") {
 		t.Fatalf("unexpected CSV content:\n%s", content)
 	}
 }
